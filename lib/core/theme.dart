@@ -6,7 +6,7 @@ import 'constants.dart';
 ThemeData appTheme() {
   return ThemeData.light().copyWith(
     scaffoldBackgroundColor: AppColors.background,
-    textTheme: GoogleFonts.poppinsTextTheme().apply(
+    textTheme: GoogleFonts.outfitTextTheme().apply( // Using Outfit font, can change here
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
     ),
@@ -21,12 +21,11 @@ ThemeData appTheme() {
   );
 }
 
-// NEW: Dark Theme
+// Dark Theme
 ThemeData appDarkTheme() {
   return ThemeData.dark().copyWith(
     scaffoldBackgroundColor: AppColors.backgroundDark,
-    // Adjust font colors for dark mode
-    textTheme: GoogleFonts.poppinsTextTheme().apply(
+    textTheme: GoogleFonts.outfitTextTheme().apply( // Using Outfit font, can change here
       bodyColor: AppColors.textPrimaryDark,
       displayColor: AppColors.textPrimaryDark,
     ),

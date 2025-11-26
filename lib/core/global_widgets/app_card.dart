@@ -9,9 +9,8 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Theme.of(context).cardTheme handles the color now!
     return Card(
-      // Flutter automatically uses the cardColor from our theme.dart
+      // Flutter automatically uses the cardColor from theme.dart
       margin: EdgeInsets.zero,
       child: Padding(
         padding: padding ?? const EdgeInsets.all(20),

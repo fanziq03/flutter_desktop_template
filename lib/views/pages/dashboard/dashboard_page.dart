@@ -1,87 +1,81 @@
-import 'package:desktop_template/views/widgets/app_card.dart';
+import 'package:desktop_template/views/pages/dashboard/viewmodels/dashboard_viewmodel.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/constants.dart';
-import 'widgets/summary_card.dart';
+import 'package:provider/provider.dart';
+import 'package:desktop_template/core/constants.dart';
+import 'package:desktop_template/views/layout/viewmodels/main_viewmodel.dart';
+import 'package:desktop_template/views/pages/dashboard/widgets/dashboard_chart.dart';
+import 'package:desktop_template/views/pages/dashboard/widgets/recent_activity_list.dart';
+import 'package:desktop_template/views/pages/dashboard/widgets/summary_card.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Provider.of<MainViewModel>(context).isDarkMode;
+    
+    // Local Data Logic
+    final dashVM = DashboardViewModel();
+    final summaryData = dashVM.getSummaryData();
+    final chartData = dashVM.getWeeklyStats();
+    final activityData = dashVM.getRecentActivity();
+
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        // RESPONSIVE SUMMARY CARDS
-        // Menggunakan Wrap dan LayoutBuilder
+        // Summary Cards Section
         LayoutBuilder(
           builder: (context, constraints) {
-            // Lebar screen tolak padding
-            double width = constraints.maxWidth;
+            final width = constraints.maxWidth;
+            int count = width < 800 ? 1 : width < 1200 ? 2 : 3;
+            double cardW = (width - (20 * (count - 1))) / count;
 
-            // Logik: Kalau lebar < 900px, satu baris 2 kad. Kalau > 900px, satu baris 3 kad.
-            int cardsPerRow = width < 900 ? 1 : 3;
-            // Kira lebar setiap kad
-            double cardWidth = (width - (20 * (cardsPerRow - 1))) / cardsPerRow;
-
-            // Guna Wrap untuk auto-layout
             return Wrap(
-              spacing: 20, // Jarak Horizontal
-              runSpacing: 20, // Jarak Vertikal jika jatuh baris bawah
-              children: [
-                SizedBox(
-                  width: width < 600
-                      ? width
-                      : cardWidth, // Jika mobile, width 100%
-                  child: const SummaryCard(
-                    title: "Total Revenue",
-                    value: "RM 420k",
-                    icon: Icons.attach_money,
-                    color: Colors.green,
+              spacing: 20,
+              runSpacing: 20,
+              children: List.generate(summaryData.length, (index) {
+                final data = summaryData[index];
+                
+                Color iconColor;
+                IconData icon;
+                
+                // Simple logic for icon variety
+                if (index == 0) { 
+                  iconColor = Colors.green; 
+                  icon = Icons.monetization_on; 
+                } else if (index == 1) { 
+                  iconColor = AppColors.primary; 
+                  icon = Icons.people; 
+                } else { 
+                  iconColor = Colors.pink; 
+                  icon = Icons.shopping_bag; 
+                }
+
+                return SizedBox(
+                  width: cardW,
+                  child: SummaryCard(
+                    title: data.title,
+                    value: data.value,
+                    trend: data.trendPercentage,
+                    isPositive: data.isPositive,
+                    icon: icon,
+                    color: iconColor,
                   ),
-                ),
-                SizedBox(
-                  width: width < 600 ? width : cardWidth,
-                  child: const SummaryCard(
-                    title: "Active Users",
-                    value: "1,240",
-                    icon: Icons.group,
-                    color: AppColors.primary,
-                  ),
-                ),
-                SizedBox(
-                  width: width < 600 ? width : cardWidth,
-                  child: const SummaryCard(
-                    title: "Pending Orders",
-                    value: "45",
-                    icon: Icons.pending_actions,
-                    color: Colors.orange,
-                  ),
-                ),
-              ],
+                );
+              }),
             );
           },
         ),
 
         const SizedBox(height: 24),
 
-        // LARGE CHART AREA
-        AppCard(
-          child: SizedBox(
-            height: 350,
-            width: double.infinity,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.bar_chart_rounded, size: 80, color: Colors.grey),
-                SizedBox(height: 10),
-                Text(
-                  "Analytics Overview Chart",
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ],
-            ),
-          ),
-        ),
+        // Chart Section
+        DashboardChart(data: chartData),
+
+        const SizedBox(height: 24),
+
+        // Activity List Section
+        RecentActivityList(activities: activityData),
       ],
     );
   }

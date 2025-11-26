@@ -1,6 +1,6 @@
 // lib/views/widgets/info_card.dart
+import 'package:desktop_template/core/constants.dart';
 import 'package:flutter/material.dart';
-import '../../core/constants.dart';
 
 class InfoCard extends StatelessWidget {
   final String title;

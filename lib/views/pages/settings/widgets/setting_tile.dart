@@ -1,7 +1,7 @@
+import 'package:desktop_template/core/constants.dart';
+import 'package:desktop_template/views/layout/viewmodels/main_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants.dart';
-import '../../../../viewmodels/main_viewmodel.dart';
 
 class SettingTile extends StatelessWidget {
   final String title;
