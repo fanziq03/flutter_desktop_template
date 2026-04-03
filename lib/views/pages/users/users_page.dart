@@ -3,13 +3,27 @@ import 'package:desktop_template/core/constants.dart';
 import 'package:desktop_template/core/global_widgets/app_search_field.dart';
 import 'package:desktop_template/views/pages/users/widgets/user_table.dart';
 
-class UsersPage extends StatelessWidget {
+class UsersPage extends StatefulWidget {
   const UsersPage({super.key});
+
+  @override
+  State<UsersPage> createState() => _UsersPageState();
+}
+
+class _UsersPageState extends State<UsersPage> {
+  final ScrollController _verticalController = ScrollController();
+
+  @override
+  void dispose() {
+    _verticalController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     
     return ListView(
+      controller: _verticalController,
       padding: const EdgeInsets.all(24),
       children: [
         Row(
