@@ -1,66 +1,34 @@
-import 'package:desktop_template/core/app_initialization.dart';
-import 'package:desktop_template/core/app_providers.dart';
-import 'package:desktop_template/core/theme.dart';
-import 'package:desktop_template/views/layout/viewmodels/main_viewmodel.dart';
-import 'package:desktop_template/views/layout/widgets/main_layout.dart';
-import 'package:desktop_template/views/pages/auth/login_page.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:toastification/toastification.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:desktop_template/app/app.dart';
+import 'package:desktop_template/app/app_initialization.dart';
+import 'package:desktop_template/app/app_dependencies.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Window Manager
+
+  // 1. Initialize window settings
   await windowManager.ensureInitialized();
   WindowOptions windowOptions = const WindowOptions(
     size: Size(1280, 800),
     minimumSize: Size(900, 800),
     center: true,
-    title: 'Admin Desktop App',
+    backgroundColor: Colors.transparent,
+    skipTaskbar: false,
+    titleBarStyle: TitleBarStyle.normal,
+    title: 'Desktop Template',
   );
   windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.maximize(); // Full screen on start
     await windowManager.show();
     await windowManager.focus();
+    await windowManager.maximize();
   });
 
-  // Load Settings
-  final prefs = await SharedPreferences.getInstance();
-  final bool isDark = prefs.getBool('isDarkMode') ?? false;
+  // 2. Load app configuration (dark mode preference, etc.)
+  final config = await AppInitialization.initialize();
 
-  final appConfig = AppInitialization(
-    isDarkMode: isDark,
+  // 3. Run the app with dependencies
+  runApp(
+    AppDependencies(initialDarkMode: config.isDarkMode, child: const MyApp()),
   );
-
-  runApp(MyApp(config: appConfig));
-}
-
-class MyApp extends StatelessWidget {
-  final AppInitialization config;
-  
-  const MyApp({super.key, required this.config});
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: AppProviders.getProviders(config),
-      
-      child: Consumer<MainViewModel>(
-        builder: (context, viewModel, child) {
-          return ToastificationWrapper(
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: appTheme(),
-              darkTheme: appDarkTheme(),
-              themeMode: viewModel.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-              home: viewModel.isLoggedIn ? const MainLayout() : const LoginPage(),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }

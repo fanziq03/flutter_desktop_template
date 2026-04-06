@@ -10,11 +10,13 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.0.2
-  provider: ^6.1.5+1
   syncfusion_flutter_charts: ^33.1.46
   toastification: ^3.0.3
   shared_preferences: ^2.5.3
   window_manager: ^0.5.1
+  flutter_bloc: ^9.1.1
+  go_router: ^17.2.0
+  equatable: ^2.0.8
 
 dev_dependencies:
   flutter_test:
